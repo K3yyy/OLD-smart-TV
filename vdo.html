@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2-Min Video → Report</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:100%; height:100%; background:black; overflow:hidden; }
+
+    /* Use image (GIF) instead of video */
+    #videoFallback {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* fallback styling */
+      background: black;
+    }
+
+    /* Timer styling */
+    #timer {
+      position: fixed;
+      top: 40px;
+      right: 40px;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      font-family: Arial, sans-serif;
+      font-size: 90px;
+      font-weight: bold;
+      padding: 20px 40px;
+      border-radius: 30px;
+      border: 8px solid white;
+      user-select: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GIF fallback for old browsers -->
+  <img id="videoFallback" src="vdo.gif" alt="Video Animation" />
+
+  <!-- Timer overlay -->
+  <div id="timer">02:00</div>
+
+  <script>
+    const totalSeconds = 120;          // 2 minutes
+    let remaining = totalSeconds;
+
+    const timerElement = document.getElementById('timer');
+    const reportUrl = "http://172.26.0.13/ReportServer/Pages/ReportViewer.aspx?%2fKANBAN%2fKH_iron3_TV_v1&rs:Command=Render";
+
+    // Old-browser safe pad function
+    function pad(num) { return ('0' + num).slice(-2); }
+
+    // Countdown interval
+    const countdown = setInterval(function() {
+      remaining--;
+
+      const mins = pad(Math.floor(remaining / 60));
+      const secs = pad(remaining % 60);
+      timerElement.textContent = mins + ':' + secs;
+
+      if (remaining <= 0) {
+        clearInterval(countdown);
+        window.location.replace(reportUrl); // redirect when finished
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
