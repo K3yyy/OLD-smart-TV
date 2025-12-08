@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Factory TV Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; }
+  #videoBox, #reportBox { position:fixed; top:0; left:0; width:100%; height:100%; display:none; }
+  video { width:100%; height:100%; background:#000; }
+  iframe { width:100%; height:100%; border:none; }
+</style>
+</head>
+<body>
+
+<div id="videoBox">
+  <video src="vdo.mp4" loop autoplay muted>
+    Your browser does not support the video tag.
+  </video>
+</div>
+
+<div id="reportBox">
+  <iframe id="reportFrame" src=""></iframe>
+</div>
+
+<script src="config.js"></script>
+<script type="text/javascript">
+  var REPORT_URL = "http://172.26.0.13/ReportServer/Pages/ReportViewer.aspx?%2fKANBAN%2fTLS_KANBAN&rs:Command=Render&IN_FACTNO=DL&IN_SECTION=B&IN_LINE=HA09&rc:Toolbar=true";
+
+
+var videoBox = document.getElementById('videoBox');
+var reportBox = document.getElementById('reportBox');
+var frame = document.getElementById('reportFrame');
+var refreshInterval = null;
+
+// Helper: get current minutes
+function getCurrentMinutes() {
+  var d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+}
+
+// Show video
+function showVideo() {
+  videoBox.style.display = 'block';
+  reportBox.style.display = 'none';
+
+  if (refreshInterval) clearInterval(refreshInterval);
+
+  var nowMins = getCurrentMinutes();
+  var endMins = VIDEO_END_HOUR * 60 + VIDEO_END_MIN;
+  var secondsLeft = (endMins - nowMins) * 60;
+
+  function pad(n){ return (n<10?'0':'')+n; }
+  function updateTimer(){
+    // Optional: implement timer display if needed
+  }
+
+  updateTimer();
+  var cd = setInterval(function(){
+    secondsLeft--;
+    updateTimer();
+    if(secondsLeft <= 0){
+      clearInterval(cd);
+      showReport();
+    }
+  }, 1000);
+}
+
+// Show report
+function showReport() {
+  videoBox.style.display = 'none';
+  reportBox.style.display = 'block';
+
+  frame.src = REPORT_URL;
+
+  if (refreshInterval) clearInterval(refreshInterval);
+  refreshInterval = setInterval(function(){
+    frame.src = REPORT_URL + "&t=" + (new Date()).getTime(); // cache buster
+  }, 60000); // 60 seconds
+}
+
+// Main checker every 60s
+setInterval(function(){
+  var mins = getCurrentMinutes();
+  var start = VIDEO_START_HOUR * 60 + VIDEO_START_MIN;
+  var end = VIDEO_END_HOUR * 60 + VIDEO_END_MIN;
+
+  if (mins >= start && mins < end) {
+    showVideo();
+  } else {
+    showReport();
+  }
+}, 60000);
+
+// Run once on page load
+var minsNow = getCurrentMinutes();
+var start = VIDEO_START_HOUR * 60 + VIDEO_START_MIN;
+var end = VIDEO_END_HOUR * 60 + VIDEO_END_MIN;
+
+if (minsNow >= start && minsNow < end) {
+  showVideo();
+} else {
+  showReport();
+}
+
+// Attempt fullscreen (some old browsers may ignore)
+if (document.documentElement.requestFullscreen) {
+  document.documentElement.requestFullscreen();
+} else if (document.documentElement.mozRequestFullScreen) {
+  document.documentElement.mozRequestFullScreen();
+} else if (document.documentElement.webkitRequestFullscreen) {
+  document.documentElement.webkitRequestFullscreen();
+} else if (document.documentElement.msRequestFullscreen) {
+  document.documentElement.msRequestFullscreen();
+}
+
+// THIS IS THE ONLY LINE ADDED — refreshes the whole page every 20 seconds
+setInterval(function() { location.reload(); }, 20000);
+
+</script>
+
+</body>
+</html>
